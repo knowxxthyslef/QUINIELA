@@ -1,0 +1,97 @@
+<div class="knockout-shell">
+  <div class="knockout-container">
+    <div class="knockout-header">
+      <div class="badge">Fase eliminatoria</div>
+      <h1>{{ formatPhaseLabel(currentPhase()?.code) }}</h1>
+      <p>
+        Elige al ganador de cada partido para avanzar en tu quiniela.
+      </p>
+    </div>
+
+    @if (loading()) {
+      <mat-card class="loading-card">
+        <p>Cargando partidos...</p>
+      </mat-card>
+    } @else {
+      <section class="progress-card">
+        <div>
+          <strong>{{ completedMatches() }} de {{ matches().length }} partidos completos</strong>
+          <p>Selecciona un ganador en cada llave</p>
+        </div>
+
+        <div class="progress-bar">
+          <span
+            [style.width.%]="matches().length ? (completedMatches() / matches().length) * 100 : 0"
+          ></span>
+        </div>
+      </section>
+
+      <section class="matches-list">
+        @for (match of matches(); track trackByMatchId($index, match)) {
+          <mat-card class="match-card" [class.is-complete]="!!selections()[match.id]">
+            <div class="match-card__header">
+              <div>
+                <span class="match-code">{{ match.code }}</span>
+                <h2>{{ match.name }}</h2>
+              </div>
+
+              <div class="match-status" [class.is-complete]="!!selections()[match.id]">
+                @if (selections()[match.id]) {
+                  Listo
+                } @else {
+                  Pendiente
+                }
+              </div>
+            </div>
+
+            <div class="vs-row">
+              @for (team of match.teams; track trackByTeamId($index, team)) {
+                <button
+                  type="button"
+                  class="team-card"
+                  [class.is-selected]="isSelected(match.id, team.id)"
+                  (click)="selectWinner(match, team)"
+                >
+                  <div class="team-card__media">
+                    @if (team.imagePath) {
+                      <img [src]="getTeamImage(team)" [alt]="team.name" />
+                    } @else {
+                      <mat-icon>flag</mat-icon>
+                    }
+                  </div>
+
+                  <div class="team-card__content">
+                    <strong>{{ team.name }}</strong>
+                    <span>{{ team.code }}</span>
+                  </div>
+
+                  <div class="team-card__check">
+                    @if (isSelected(match.id, team.id)) {
+                      <mat-icon>sports_score</mat-icon>
+                    }
+                  </div>
+                </button>
+
+                @if ($index === 0) {
+                  <div class="vs-pill">VS</div>
+                }
+              }
+            </div>
+          </mat-card>
+        }
+      </section>
+
+      <div class="sticky-actions">
+        <button
+          mat-raised-button
+          color="primary"
+          class="save-button"
+          [disabled]="saving() || !isComplete()"
+          (click)="save()"
+        >
+          Guardar y continuar
+        </button>
+      </div>
+    }
+  </div>
+</div>

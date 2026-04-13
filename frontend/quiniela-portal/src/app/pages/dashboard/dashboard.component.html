@@ -1,0 +1,243 @@
+<div class="dashboard-shell">
+  <div class="dashboard-container">
+    @if (loading()) {
+      <mat-card class="loading-card">
+        <p>Cargando dashboard...</p>
+      </mat-card>
+    } @else {
+      <header class="dashboard-top">
+        <div class="user-block">
+          <div class="user-copy">
+            <span class="eyebrow">Tu quiniela</span>
+            <h1>{{ summary()?.user?.fullName }}</h1>
+            <p>{{ summary()?.user?.email }}</p>
+          </div>
+
+          <button
+            mat-stroked-button
+            type="button"
+            class="logout-button"
+            (click)="logout()"
+          >
+            Cerrar sesión
+          </button>
+        </div>
+
+        <section class="hero-strip">
+          <div class="hero-points">
+            <span>Puntaje total</span>
+            <strong>{{ summary()?.score?.totalPoints ?? 0 }}</strong>
+          </div>
+
+          <div class="hero-phase">
+            <span>Fase actual</span>
+            <strong>
+              {{ formatPhaseLabel(summary()?.currentPhase?.code) }}
+            </strong>
+            <small>
+              {{ formatPhaseStatus(summary()?.currentPhase?.status) }}
+            </small>
+          </div>
+
+          <div class="hero-progress">
+            <span>Grupos completos</span>
+            <strong>
+              {{ summary()?.groups?.completed ?? 0 }}/{{ summary()?.groups?.total ?? 0 }}
+            </strong>
+            <small>
+              @if (summary()?.groups?.isComplete) {
+                Listo
+              } @else {
+                Pendiente
+              }
+            </small>
+          </div>
+        </section>
+      </header>
+
+      <section class="fighters-section">
+        <div class="section-title">
+          <span class="eyebrow">Tus selecciones</span>
+          <h2>Tu Top 3</h2>
+        </div>
+
+        @if (summary()?.top3) {
+          <div class="fighters-grid">
+            <mat-card class="fighter-card fighter-card--champion">
+              <span class="fighter-role">Campeón</span>
+              <div class="fighter-media">
+                @if (summary()?.top3?.championTeam?.imagePath) {
+                  <img
+                    [src]="getTeamImage(summary()?.top3?.championTeam?.imagePath)"
+                    [alt]="summary()?.top3?.championTeam?.name"
+                  />
+                }
+              </div>
+              <strong>{{ summary()?.top3?.championTeam?.name }}</strong>
+              <small>{{ summary()?.top3?.championTeam?.code }}</small>
+            </mat-card>
+
+            <mat-card class="fighter-card fighter-card--runner">
+              <span class="fighter-role">Subcampeón</span>
+              <div class="fighter-media">
+                @if (summary()?.top3?.runnerUpTeam?.imagePath) {
+                  <img
+                    [src]="getTeamImage(summary()?.top3?.runnerUpTeam?.imagePath)"
+                    [alt]="summary()?.top3?.runnerUpTeam?.name"
+                  />
+                }
+              </div>
+              <strong>{{ summary()?.top3?.runnerUpTeam?.name }}</strong>
+              <small>{{ summary()?.top3?.runnerUpTeam?.code }}</small>
+            </mat-card>
+
+            <mat-card class="fighter-card fighter-card--third">
+              <span class="fighter-role">Tercer lugar</span>
+              <div class="fighter-media">
+                @if (summary()?.top3?.thirdPlaceTeam?.imagePath) {
+                  <img
+                    [src]="getTeamImage(summary()?.top3?.thirdPlaceTeam?.imagePath)"
+                    [alt]="summary()?.top3?.thirdPlaceTeam?.name"
+                  />
+                }
+              </div>
+              <strong>{{ summary()?.top3?.thirdPlaceTeam?.name }}</strong>
+              <small>{{ summary()?.top3?.thirdPlaceTeam?.code }}</small>
+            </mat-card>
+          </div>
+        } @else {
+          <mat-card class="empty-card">
+            <p>Aún no has registrado tu Top 3.</p>
+          </mat-card>
+        }
+      </section>
+
+      <section class="my-selections-section">
+        <div class="section-title">
+            <span class="eyebrow">Consulta</span>
+            <h2>Mis selecciones</h2>
+        </div>
+
+        @if (selections()) {
+            <div class="selection-blocks">
+            <mat-card class="selection-card">
+                <div class="selection-card__header">
+                <h3>Clasificados de grupos</h3>
+                <span>{{ selections()?.groups?.length ?? 0 }} grupos</span>
+                </div>
+
+                @if ((selections()?.groups?.length ?? 0) > 0) {
+                <div class="groups-readonly-grid">
+                    @for (item of selections()?.groups ?? []; track item.group.id) {
+                    <div class="group-readonly-item">
+                        <div class="group-readonly-item__header">
+                        <strong>Grupo {{ item.group.code }}</strong>
+                        <span>{{ item.group.name }}</span>
+                        </div>
+
+                        <div class="group-readonly-item__teams">
+                        @for (team of item.teams; track team.id) {
+                            <div class="mini-team-chip">
+                            @if (team.imagePath) {
+                                <img
+                                [src]="getTeamImage(team.imagePath)"
+                                [alt]="team.name"
+                                />
+                            }
+                            <span>{{ team.name }}</span>
+                            </div>
+                        }
+                        </div>
+                    </div>
+                    }
+                </div>
+                } @else {
+                <p class="empty-copy">Aún no hay clasificados guardados.</p>
+                }
+            </mat-card>
+
+            <mat-card class="selection-card">
+                <div class="selection-card__header">
+                <h3>Eliminatorias</h3>
+                <span>Por fase</span>
+                </div>
+
+                <div class="knockout-readonly-list">
+                @for (phase of selections()?.knockout ?? []; track phase.phase.id) {
+                    <div class="knockout-phase-block">
+                    <div class="knockout-phase-block__header">
+                        <strong>{{ formatSelectionPhaseLabel(phase.phase.code) }}</strong>
+                        <span>
+                        @if (hasSelectionsInPhase(phase.matches)) {
+                            {{ phase.matches.length }} picks
+                        } @else {
+                            Sin selección
+                        }
+                        </span>
+                    </div>
+
+                    @if (phase.matches.length > 0) {
+                        <div class="knockout-phase-matches">
+                        @for (item of phase.matches; track item.match.id) {
+                            <div class="readonly-match-item">
+                            <div class="readonly-match-item__teams">
+                                <span>{{ item.match.teams[0]?.code }}</span>
+                                <small>vs</small>
+                                <span>{{ item.match.teams[1]?.code }}</span>
+                            </div>
+
+                            <div class="readonly-match-item__pick">
+                                Elegiste:
+                                <strong>{{ item.predictedTeam.name }}</strong>
+                            </div>
+                            </div>
+                        }
+                        </div>
+                    }
+                    </div>
+                }
+                </div>
+            </mat-card>
+            </div>
+        }
+        </section>
+
+      <section class="leaderboard-section">
+        <div class="section-title">
+          <span class="eyebrow">Competencia</span>
+          <h2>Top 10</h2>
+        </div>
+
+        <mat-card class="leaderboard-card">
+          @if (leaderboard().length) {
+            <div class="leaderboard-list">
+              @for (item of leaderboard(); track item.user.id) {
+                <div
+                  class="leaderboard-item"
+                  [class.is-current-user]="isCurrentUserTop10User(item.user.id)"
+                >
+                  <div class="leaderboard-rank">
+                    #{{ item.rank }}
+                  </div>
+
+                  <div class="leaderboard-user">
+                    <strong>{{ item.user.fullName }}</strong>
+                    <span>{{ item.user.email }}</span>
+                  </div>
+
+                  <div class="leaderboard-points">
+                    {{ item.totalPoints }} pts
+                  </div>
+                </div>
+              }
+            </div>
+          } @else {
+            <p class="leaderboard-empty">
+              Aún no hay puntajes calculados.
+            </p>
+          }
+        </mat-card>
+      </section>
+    }
+  </div>
+</div>

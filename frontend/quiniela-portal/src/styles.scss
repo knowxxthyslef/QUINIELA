@@ -1,0 +1,155 @@
+@use '@angular/material' as mat;
+
+html {
+  height: 100%;
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$azure-palette,
+        tertiary: mat.$blue-palette,
+      ),
+      typography: Roboto,
+      density: 0,
+    )
+  );
+}
+
+body {
+
+  color-scheme: light;
+
+  background-color: var(--mat-sys-surface);
+  color: var(--mat-sys-on-surface);
+  font: var(--mat-sys-body-medium);
+  margin: 0;
+  height: 100%;
+}
+
+html, body {
+  margin: 0;
+  min-height: 100%;
+  background: #0b1220;
+  color: #ffffff;
+  font-family: Roboto, "Helvetica Neue", sans-serif;
+}
+
+/* Base visual global para Angular Material en modo oscuro/juego */
+:root {
+  --app-field-bg: rgba(255, 255, 255, 0.04);
+  --app-field-border: rgba(255, 255, 255, 0.18);
+  --app-field-border-hover: rgba(255, 255, 255, 0.32);
+  --app-field-border-focus: rgba(255, 255, 255, 0.95);
+  --app-field-border-invalid: rgba(255, 255, 255, 0.35);
+  --app-field-label: rgba(255, 255, 255, 0.72);
+  --app-field-text: #ffffff;
+  --app-field-placeholder: rgba(255, 255, 255, 0.42);
+  --app-field-hint: rgba(255, 255, 255, 0.68);
+  --app-field-icon: rgba(255, 255, 255, 0.72);
+}
+
+/* Fondo y shape del input */
+.mat-mdc-form-field {
+  width: 100%;
+}
+
+.mat-mdc-text-field-wrapper {
+  background: var(--app-field-bg) !important;
+  border-radius: 18px !important;
+}
+
+/* Angular Material MDC outlined tokens */
+.mdc-text-field--outlined {
+  --mdc-outlined-text-field-outline-color: var(--app-field-border);
+  --mdc-outlined-text-field-hover-outline-color: var(--app-field-border-hover);
+  --mdc-outlined-text-field-focus-outline-color: var(--app-field-border-focus);
+
+  --mdc-outlined-text-field-error-outline-color: var(--app-field-border-invalid);
+  --mdc-outlined-text-field-error-focus-outline-color: var(--app-field-border-focus);
+
+  --mdc-outlined-text-field-label-text-color: var(--app-field-label);
+  --mdc-outlined-text-field-focus-label-text-color: var(--app-field-text);
+  --mdc-outlined-text-field-error-label-text-color: var(--app-field-label);
+  --mdc-outlined-text-field-error-focus-label-text-color: var(--app-field-text);
+
+  --mdc-outlined-text-field-input-text-color: var(--app-field-text);
+  --mdc-outlined-text-field-caret-color: var(--app-field-text);
+}
+
+/* Texto del input */
+.mat-mdc-input-element,
+.mat-mdc-input-element::placeholder {
+  color: var(--app-field-text) !important;
+  opacity: 1;
+}
+
+.mat-mdc-input-element::placeholder {
+  color: var(--app-field-placeholder) !important;
+}
+
+/* Label */
+.mat-mdc-floating-label {
+  color: var(--app-field-label) !important;
+}
+
+/* Hint y error: mismo lenguaje visual, sin rojo agresivo */
+.mat-mdc-form-field-hint,
+.mat-mdc-form-field-error {
+  color: var(--app-field-hint) !important;
+  font-size: 0.82rem;
+}
+
+/* Iconos suffix/prefix */
+.mat-mdc-form-field-icon-suffix,
+.mat-mdc-form-field-icon-prefix,
+.mat-icon {
+  color: var(--app-field-icon) !important;
+}
+
+/* Si está inválido, NO rojo fuerte: borde suave */
+.mat-form-field-invalid .mdc-notched-outline__leading,
+.mat-form-field-invalid .mdc-notched-outline__notch,
+.mat-form-field-invalid .mdc-notched-outline__trailing {
+  border-color: var(--app-field-border-invalid) !important;
+}
+
+/* En focus, borde blanco */
+.mat-focused .mdc-notched-outline__leading,
+.mat-focused .mdc-notched-outline__notch,
+.mat-focused .mdc-notched-outline__trailing {
+  border-color: var(--app-field-border-focus) !important;
+}
+
+.mdc-notched-outline__notch {
+  border-left: none !important;
+}
+
+.app-snackbar .mdc-snackbar__surface {
+  border-radius: 16px !important;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+}
+
+.app-snackbar--error .mdc-snackbar__surface {
+  background: rgba(18, 24, 38, 0.95) !important;
+  border: 1px solid rgba(248, 113, 113, 0.22);
+}
+
+.app-snackbar--success .mdc-snackbar__surface {
+  background: rgba(18, 24, 38, 0.95) !important;
+  border: 1px solid rgba(74, 222, 128, 0.22);
+}
+
+.app-snackbar--info .mdc-snackbar__surface {
+  background: rgba(18, 24, 38, 0.95) !important;
+  border: 1px solid rgba(96, 165, 250, 0.22);
+}
+
+.mat-mdc-snack-bar-container .mdc-snackbar__label {
+  color: #f8fafc !important;
+  font-weight: 600;
+}
+
+.mat-mdc-snack-bar-container .mat-mdc-button {
+  color: #c7d2fe !important;
+  font-weight: 700;
+}

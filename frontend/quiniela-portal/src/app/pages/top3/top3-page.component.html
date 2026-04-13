@@ -1,0 +1,123 @@
+<div class="top3-shell">
+  <div class="top3-container">
+    <div class="top3-header">
+      <div class="badge">Paso 1</div>
+      <h1>Elige tu Top 3</h1>
+      <p>
+        Selecciona campeón, subcampeón y tercer lugar. No puedes repetir equipos.
+      </p>
+    </div>
+
+    @if (loading()) {
+      <mat-card class="loading-card">
+        <p>Cargando equipos...</p>
+      </mat-card>
+    } @else {
+      <section class="podium-grid">
+        <button
+          type="button"
+          class="podium-card podium-card--runner"
+          [class.is-active]="activeSlot() === 'runnerUp'"
+          (click)="setActiveSlot('runnerUp')"
+        >
+          <span class="podium-label">Subcampeón</span>
+          @if (runnerUp()) {
+            <strong>{{ runnerUp()!.name }}</strong>
+            <small>{{ runnerUp()!.code }}</small>
+            <span class="clear-link" (click)="clearSlot('runnerUp'); $event.stopPropagation()">
+              Quitar
+            </span>
+          } @else {
+            <strong>Elegir equipo</strong>
+          }
+        </button>
+
+        <button
+          type="button"
+          class="podium-card podium-card--champion"
+          [class.is-active]="activeSlot() === 'champion'"
+          (click)="setActiveSlot('champion')"
+        >
+          <span class="podium-label">Campeón</span>
+          @if (champion()) {
+            <strong>{{ champion()!.name }}</strong>
+            <small>{{ champion()!.code }}</small>
+            <span class="clear-link" (click)="clearSlot('champion'); $event.stopPropagation()">
+              Quitar
+            </span>
+          } @else {
+            <strong>Elegir equipo</strong>
+          }
+        </button>
+
+        <button
+          type="button"
+          class="podium-card podium-card--third"
+          [class.is-active]="activeSlot() === 'thirdPlace'"
+          (click)="setActiveSlot('thirdPlace')"
+        >
+          <span class="podium-label">Tercer lugar</span>
+          @if (thirdPlace()) {
+            <strong>{{ thirdPlace()!.name }}</strong>
+            <small>{{ thirdPlace()!.code }}</small>
+            <span class="clear-link" (click)="clearSlot('thirdPlace'); $event.stopPropagation()">
+              Quitar
+            </span>
+          } @else {
+            <strong>Elegir equipo</strong>
+          }
+        </button>
+      </section>
+
+      <section class="teams-list">
+        <div class="teams-list__header">
+          <h2>
+            @switch (activeSlot()) {
+              @case ('champion') { Campeón }
+              @case ('runnerUp') { Subcampeón }
+              @default { Tercer lugar }
+            }
+          </h2>
+          <p>Selecciona un país para esa posición</p>
+        </div>
+
+        <div class="teams-grid">
+          @for (team of teams(); track trackByTeamId($index, team)) {
+            <button
+              type="button"
+              class="team-card"
+              [class.is-selected]="isSelectedInCurrentSlot(team.id)"
+              [class.is-blocked]="isBlocked(team.id)"
+              [disabled]="isBlocked(team.id)"
+              (click)="chooseTeam(team)"
+            >
+              <div class="team-card__flag">
+                @if (team.imagePath) {
+                  <img [src]="team.imagePath" [alt]="team.name" />
+                } @else {
+                  <mat-icon>flag</mat-icon>
+                }
+              </div>
+              <div class="team-card__content">
+                <strong>{{ team.name }}</strong>
+                <span>{{ team.code }}</span>
+              </div>
+            </button>
+          }
+        </div>
+      </section>
+
+      <div class="sticky-actions">
+        <button
+          mat-raised-button
+          color="primary"
+          class="save-button"
+          [disabled]="saving() || !canSave()"
+          (click)="save()"
+        >
+          Guardar y continuar
+        </button>
+      </div>
+    }
+  </div>
+</div>

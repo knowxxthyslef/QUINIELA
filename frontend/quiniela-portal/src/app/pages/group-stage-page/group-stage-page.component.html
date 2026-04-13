@@ -1,0 +1,91 @@
+<div class="groups-shell">
+  <div class="groups-container">
+    <div class="groups-header">
+      <div class="badge">Paso 2</div>
+      <h1>Elige los equipos que avanzan</h1>
+      <p>
+        Selecciona 2 equipos por grupo. No importa el orden, solo quiénes clasifican.
+      </p>
+    </div>
+
+    @if (loading()) {
+      <mat-card class="loading-card">
+        <p>Cargando grupos...</p>
+      </mat-card>
+    } @else {
+      <section class="progress-card">
+        <div>
+          <strong>{{ completedGroups() }} de {{ groups().length }} grupos completos</strong>
+          <p>Completa todos los grupos para continuar</p>
+        </div>
+
+        <div class="progress-bar">
+          <span
+            [style.width.%]="groups().length ? (completedGroups() / groups().length) * 100 : 0"
+          ></span>
+        </div>
+      </section>
+
+      <section class="groups-list">
+        @for (group of groups(); track trackByGroupId($index, group)) {
+          <mat-card class="group-card" [class.is-complete]="groupSelectionCount(group.id) === 2">
+            <div class="group-card__header">
+              <div>
+                <span class="group-code">Grupo {{ group.code }}</span>
+                <h2>{{ group.name }}</h2>
+              </div>
+
+              <div class="group-status" [class.is-complete]="groupSelectionCount(group.id) === 2">
+                {{ groupSelectionCount(group.id) }}/2
+              </div>
+            </div>
+
+            <p class="group-help">Selecciona dos equipos</p>
+
+            <div class="teams-grid">
+              @for (team of group.teams; track trackByTeamId($index, team)) {
+                <button
+                  type="button"
+                  class="team-card"
+                  [class.is-selected]="isSelected(group.id, team.id)"
+                  (click)="toggleTeam(group, team)"
+                >
+                  <div class="team-card__media">
+                    @if (team.imagePath) {
+                      <img [src]="getTeamImage(team)" [alt]="team.name" />
+                    } @else {
+                      <mat-icon>flag</mat-icon>
+                    }
+                  </div>
+
+                  <div class="team-card__content">
+                    <strong>{{ team.name }}</strong>
+                    <span>{{ team.code }}</span>
+                  </div>
+
+                  <div class="team-card__check">
+                    @if (isSelected(group.id, team.id)) {
+                      <mat-icon>check_circle</mat-icon>
+                    }
+                  </div>
+                </button>
+              }
+            </div>
+          </mat-card>
+        }
+      </section>
+
+      <div class="sticky-actions">
+        <button
+          mat-raised-button
+          color="primary"
+          class="save-button"
+          [disabled]="saving() || !isComplete()"
+          (click)="save()"
+        >
+          Guardar y continuar
+        </button>
+      </div>
+    }
+  </div>
+</div>

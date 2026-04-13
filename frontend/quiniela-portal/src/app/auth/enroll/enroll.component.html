@@ -1,0 +1,51 @@
+<div class="auth-shell">
+  <mat-card class="auth-card">
+    <div class="auth-header">
+      <div class="badge">Primer ingreso</div>
+      <h1>Activa tu cuenta</h1>
+      <p>Completa tu registro para entrar a la quiniela.</p>
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="submit()" class="auth-form">
+      <mat-form-field appearance="outline">
+        <mat-label>Correo institucional</mat-label>
+        <input matInput formControlName="email" type="email" />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Nombre completo</mat-label>
+        <input matInput formControlName="fullName" type="text" />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Contraseña</mat-label>
+        <input
+          matInput
+          formControlName="password"
+          [type]="showLoginPassword ? 'text' : 'password'"
+          autocomplete="new-password"
+        />
+        <button
+          mat-icon-button
+          matSuffix
+          type="button"
+          (click)="toggleLoginPassword()"
+          [attr.aria-label]="showLoginPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+          [attr.aria-pressed]="showLoginPassword"
+        >
+          <mat-icon>{{ showLoginPassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+        </button>
+      </mat-form-field>
+
+      <button
+        mat-raised-button
+        color="primary"
+        class="main-action"
+        type="submit"
+        [disabled]="loading"
+      >
+        Crear cuenta
+      </button>
+    </form>
+  </mat-card>
+</div>

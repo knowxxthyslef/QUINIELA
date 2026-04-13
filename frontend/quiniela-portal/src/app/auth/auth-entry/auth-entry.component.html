@@ -1,0 +1,84 @@
+<div class="auth-shell">
+  <div class="auth-background"></div>
+
+  <mat-card class="auth-card">
+    <div class="auth-header">
+      <div class="badge">Quiniela 2026</div>
+      <h1>Entra al juego</h1>
+      <p>
+        Usa tu correo institucional para entrar o registrarte y empezar tu quiniela.
+      </p>
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="submit()" class="auth-form">
+      <mat-form-field appearance="outline">
+        <mat-label>Correo institucional</mat-label>
+        <input
+          matInput
+          type="email"
+          formControlName="email"
+          placeholder="nombre@imss.gob.mx"
+        />
+        <mat-icon matSuffix>mail</mat-icon>
+        @if (showEmailHint()) {
+            <mat-hint>Usa tu correo institucional @imss.gob.mx</mat-hint>
+        }
+      </mat-form-field>
+
+      @if (emailChecked() && emailExists()) {
+        <mat-form-field appearance="outline">
+          <mat-label>Contraseña</mat-label>
+          <input
+            matInput
+            [type]="showCheckedPassword ? 'text' : 'password'"
+            autocomplete="current-password"
+            formControlName="password"
+            placeholder="Tu contraseña"
+          />
+          <button
+            mat-icon-button
+            matSuffix
+            type="button"
+            (click)="toggleCheckedPassword()"
+            [attr.aria-label]="showCheckedPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+            [attr.aria-pressed]="showCheckedPassword"
+          >
+            <mat-icon>{{ showCheckedPassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+          </button>
+          @if (form.controls.password.touched && form.controls.password.invalid) {
+            <mat-error>
+              Ingresa tu contraseña.
+            </mat-error>
+          }
+        </mat-form-field>
+      }
+
+      <div class="action-zone">
+        <button
+          mat-raised-button
+          color="primary"
+          class="main-action"
+          type="submit"
+          [disabled]="loading() || !canSubmit()"
+        >
+          @if (!emailChecked()) {
+            Continuar
+          } @else if (emailExists()) {
+            Entrar
+          }
+        </button>
+
+        @if (emailChecked()) {
+          <button
+            mat-stroked-button
+            type="button"
+            class="secondary-action"
+            (click)="resetEmailFlow()"
+          >
+            Cambiar correo
+          </button>
+        }
+      </div>
+    </form>
+  </mat-card>
+</div>

@@ -1,0 +1,338 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  USER
+  ADMIN
+}
+
+enum PhaseStatus {
+  DRAFT
+  OPEN
+  CLOSED
+  RESOLVED
+}
+
+enum SubmissionStatus {
+  SUBMITTED
+  MISSED
+}
+
+enum PhaseCode {
+  GROUP_STAGE
+  ROUND_OF_32
+  ROUND_OF_16
+  QUARTERS
+  SEMIS
+  FINAL
+}
+
+model User {
+  id           String    @id @default(uuid())
+  email        String    @unique
+  fullName     String?
+  passwordHash String
+  isVerified   Boolean   @default(false)
+  isActive     Boolean   @default(true)
+  role         UserRole  @default(USER)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  lastLoginAt  DateTime?
+
+  submissions UserPhaseSubmission[]
+  phaseScores UserPhaseScore[]
+  totalScore  UserTotalScore?
+
+  @@map("users")
+}
+
+model Team {
+  id        String   @id @default(uuid())
+  code      String   @unique
+  name      String
+  groupCode String?
+  imagePath String?
+  isActive  Boolean  @default(true)
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  groupTeams GroupTeam[]
+
+  championTop3   UserPhaseTop3Prediction[] @relation("ChampionTeam")
+  runnerUpTop3   UserPhaseTop3Prediction[] @relation("RunnerUpTeam")
+  thirdPlaceTop3 UserPhaseTop3Prediction[] @relation("ThirdPlaceTeam")
+
+  firstGroupResult  PhaseResultGroup[] @relation("GroupResultFirstTeam")
+  secondGroupResult PhaseResultGroup[] @relation("GroupResultSecondTeam")
+
+  firstGroupPick  UserPhaseGroupPrediction[] @relation("GroupPredictionFirstTeam")
+  secondGroupPick UserPhaseGroupPrediction[] @relation("GroupPredictionSecondTeam")
+
+  knockoutPicks   UserPhaseKnockoutPrediction[]
+  knockoutWinners PhaseResultKnockout[]
+  knockoutMatchTeams KnockoutMatchTeam[]
+  bestThirdAdvances PhaseBestThirdTeam[]
+
+  top3ResultChampion   PhaseResultTop3[] @relation("Top3ResultChampion")
+  top3ResultRunnerUp   PhaseResultTop3[] @relation("Top3ResultRunnerUp")
+  top3ResultThirdPlace PhaseResultTop3[] @relation("Top3ResultThirdPlace")
+
+  @@map("teams")
+}
+
+model Group {
+  id        String   @id @default(uuid())
+  code      String   @unique
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  teams       GroupTeam[]
+  predictions UserPhaseGroupPrediction[]
+  results     PhaseResultGroup[]
+
+  @@map("groups")
+}
+
+model GroupTeam {
+  id      String @id @default(uuid())
+  groupId String
+  teamId  String
+
+  group Group @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  team  Team  @relation(fields: [teamId], references: [id], onDelete: Cascade)
+
+  @@unique([groupId, teamId])
+  @@map("group_teams")
+}
+
+model Phase {
+  id                String      @id @default(uuid())
+  code              PhaseCode   @unique
+  name              String
+  submissionOpenAt  DateTime
+  submissionCloseAt DateTime
+  resultsPublishAt  DateTime?
+  status            PhaseStatus @default(DRAFT)
+  sortOrder         Int
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+
+  submissions     UserPhaseSubmission[]
+  bestThirdTeams PhaseBestThirdTeam[]
+  knockoutMatches KnockoutMatch[]
+  top3Results     PhaseResultTop3[]
+  groupResults    PhaseResultGroup[]
+  knockoutResults PhaseResultKnockout[]
+  scores          UserPhaseScore[]
+
+  @@map("phases")
+}
+
+model UserPhaseSubmission {
+  id          String           @id @default(uuid())
+  userId      String
+  phaseId     String
+  status      SubmissionStatus @default(SUBMITTED)
+  submittedAt DateTime?
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  phase Phase @relation(fields: [phaseId], references: [id], onDelete: Cascade)
+
+  top3Prediction      UserPhaseTop3Prediction?
+  groupPredictions    UserPhaseGroupPrediction[]
+  knockoutPredictions UserPhaseKnockoutPrediction[]
+
+  @@unique([userId, phaseId])
+  @@map("user_phase_submissions")
+}
+
+model UserPhaseTop3Prediction {
+  id               String   @id @default(uuid())
+  submissionId     String   @unique
+  championTeamId   String
+  runnerUpTeamId   String
+  thirdPlaceTeamId String
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  submission     UserPhaseSubmission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  championTeam   Team                @relation("ChampionTeam", fields: [championTeamId], references: [id])
+  runnerUpTeam   Team                @relation("RunnerUpTeam", fields: [runnerUpTeamId], references: [id])
+  thirdPlaceTeam Team                @relation("ThirdPlaceTeam", fields: [thirdPlaceTeamId], references: [id])
+
+  @@map("user_phase_top3_predictions")
+}
+
+model UserPhaseGroupPrediction {
+  id           String   @id @default(uuid())
+  submissionId String
+  groupId      String
+  firstTeamId  String
+  secondTeamId String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  submission UserPhaseSubmission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  group      Group               @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  firstTeam  Team                @relation("GroupPredictionFirstTeam", fields: [firstTeamId], references: [id])
+  secondTeam Team                @relation("GroupPredictionSecondTeam", fields: [secondTeamId], references: [id])
+
+  @@unique([submissionId, groupId])
+  @@map("user_phase_group_predictions")
+}
+
+model PhaseBestThirdTeam {
+  id          String   @id @default(uuid())
+  phaseId     String
+  teamId      String
+  rank        Int
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  phase Phase @relation(fields: [phaseId], references: [id], onDelete: Cascade)
+  team  Team  @relation(fields: [teamId], references: [id], onDelete: Cascade)
+
+  @@unique([phaseId, teamId])
+  @@unique([phaseId, rank])
+  @@map("phase_best_third_teams")
+}
+
+model KnockoutMatchTeam {
+  id        String   @id @default(uuid())
+  matchId   String
+  teamId    String
+  sortOrder Int
+  createdAt DateTime @default(now())
+
+  match KnockoutMatch @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  team  Team          @relation(fields: [teamId], references: [id], onDelete: Cascade)
+
+  @@unique([matchId, teamId])
+  @@unique([matchId, sortOrder])
+  @@map("knockout_match_teams")
+}
+
+model KnockoutMatch {
+  id        String    @id @default(uuid())
+  phaseId   String
+  code      String    @unique
+  name      String
+  matchDate DateTime?
+  sortOrder Int
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  participants KnockoutMatchTeam[]
+  phase       Phase                         @relation(fields: [phaseId], references: [id], onDelete: Cascade)
+  predictions UserPhaseKnockoutPrediction[]
+  results     PhaseResultKnockout[]
+
+  @@map("knockout_matches")
+}
+
+model UserPhaseKnockoutPrediction {
+  id              String   @id @default(uuid())
+  submissionId    String
+  matchId         String
+  predictedTeamId String
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  submission    UserPhaseSubmission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  match         KnockoutMatch       @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  predictedTeam Team                @relation(fields: [predictedTeamId], references: [id])
+
+  @@unique([submissionId, matchId])
+  @@map("user_phase_knockout_predictions")
+}
+
+model PhaseResultTop3 {
+  id               String   @id @default(uuid())
+  phaseId          String
+  championTeamId   String
+  runnerUpTeamId   String
+  thirdPlaceTeamId String
+  publishedAt      DateTime
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  phase          Phase @relation(fields: [phaseId], references: [id], onDelete: Cascade)
+  championTeam   Team  @relation("Top3ResultChampion", fields: [championTeamId], references: [id])
+  runnerUpTeam   Team  @relation("Top3ResultRunnerUp", fields: [runnerUpTeamId], references: [id])
+  thirdPlaceTeam Team  @relation("Top3ResultThirdPlace", fields: [thirdPlaceTeamId], references: [id])
+
+  @@unique([phaseId])
+  @@map("phase_results_top3")
+}
+
+model PhaseResultGroup {
+  id           String   @id @default(uuid())
+  phaseId      String
+  groupId      String
+  firstTeamId  String
+  secondTeamId String
+  publishedAt  DateTime
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  phase      Phase @relation(fields: [phaseId], references: [id], onDelete: Cascade)
+  group      Group @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  firstTeam  Team  @relation("GroupResultFirstTeam", fields: [firstTeamId], references: [id])
+  secondTeam Team  @relation("GroupResultSecondTeam", fields: [secondTeamId], references: [id])
+
+  @@unique([phaseId, groupId])
+  @@map("phase_results_groups")
+}
+
+model PhaseResultKnockout {
+  id           String   @id @default(uuid())
+  phaseId      String
+  matchId      String
+  winnerTeamId String
+  publishedAt  DateTime
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  phase      Phase         @relation(fields: [phaseId], references: [id], onDelete: Cascade)
+  match      KnockoutMatch @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  winnerTeam Team          @relation(fields: [winnerTeamId], references: [id])
+
+  @@unique([phaseId, matchId])
+  @@map("phase_results_knockout")
+}
+
+model UserPhaseScore {
+  id           String   @id @default(uuid())
+  userId       String
+  phaseId      String
+  points       Int      @default(0)
+  calculatedAt DateTime
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  phase Phase @relation(fields: [phaseId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, phaseId])
+  @@map("user_phase_scores")
+}
+
+model UserTotalScore {
+  id          String   @id @default(uuid())
+  userId      String   @unique
+  totalPoints Int      @default(0)
+  updatedAt   DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_total_scores")
+}

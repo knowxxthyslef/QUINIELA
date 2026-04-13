@@ -1,0 +1,7 @@
+DATABASE_URL="postgresql://quiniela_user:quiniela_pass@postgres:5432/quiniela_db"
+JWT_SECRET=super_secret_dev_key_change_me
+JWT_EXPIRES_IN=1d
+INSTITUTIONAL_EMAIL_DOMAIN=imss.gob.mx
+PORT=3000
+CORS_ORIGIN=https://tu-frontend.apps...
+NODE_ENV=development
