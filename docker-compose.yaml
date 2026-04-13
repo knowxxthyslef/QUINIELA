@@ -1,0 +1,18 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:16
+    container_name: quiniela-postgres
+    restart: always
+    environment:
+      POSTGRES_USER: quiniela_user
+      POSTGRES_PASSWORD: quiniela_pass
+      POSTGRES_DB: quiniela_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:
